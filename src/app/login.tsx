@@ -83,7 +83,10 @@ export default function Login() {
               placeholderTextColor="#999"
               value={senha}
               onChangeText={setSenha}
-              secureTextEntry
+              secureTextEntry={true}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="default"
               returnKeyType="done"
               onSubmitEditing={handleLogin}
             />
@@ -164,6 +167,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 9,
     backgroundColor: "#fff",
+    color: "#333",
   },
 
   erro: {

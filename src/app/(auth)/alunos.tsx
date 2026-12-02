@@ -147,7 +147,7 @@ export default function AlunosScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.safe} edges={["top", "left", "right", "bottom"]}>
       {/* Header */}
       <View style={styles.header}>
         <Link href="/(auth)/home" asChild>
