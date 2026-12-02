@@ -38,6 +38,12 @@ export default function AlunosScreen() {
   const [nivelModalVisible, setNivelModalVisible] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [erros, setErros] = useState<string[]>([]);
+  const [filtroNivel, setFiltroNivel] = useState("Todos");
+
+  const alunosFiltrados = alunos.filter((aluno) => {
+    if (filtroNivel === "Todos") return true;
+    return aluno.nivel === nivelMap[filtroNivel];
+  });
 
   // Busca a lista sempre que a tela abre
   useEffect(() => {
@@ -144,9 +150,11 @@ export default function AlunosScreen() {
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Feather name="arrow-left" size={20} color="#333" />
-        </TouchableOpacity>
+        <Link href="/(auth)/home" asChild>
+          <TouchableOpacity style={styles.backBtn}>
+            <Feather name="arrow-left" size={20} color="#333" />
+          </TouchableOpacity>
+        </Link>
         <Text style={styles.headerTitle}>Pulsação Assessoria Esportiva</Text>
 
         <Link href="/(auth)/alunos" asChild>
@@ -169,20 +177,53 @@ export default function AlunosScreen() {
         ) : (
           <View style={styles.addBtnEmpty} />
         )}
-        <Text style={styles.totalText}>{alunos.length} Alunos</Text>
+        <Text style={styles.totalText}>{alunosFiltrados.length} Alunos</Text>
+        <TouchableOpacity>
+          
+        </TouchableOpacity>
+      </View>
+
+      {/* Filtro por nível */}
+      <View style={styles.filtroContainer}>
+        {["Todos", ...NIVEIS].map((nivel) => {
+          const selecionado = filtroNivel === nivel;
+
+          return (
+            <TouchableOpacity
+              key={nivel}
+              style={[
+                styles.filtroOption,
+                selecionado && styles.filtroOptionActive,
+              ]}
+              onPress={() => setFiltroNivel(nivel)}
+              activeOpacity={0.7}
+            >
+              <Text
+                style={[
+                  styles.filtroText,
+                  selecionado && styles.filtroTextActive,
+                ]}
+              >
+                {nivel}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Lista de alunos */}
       <FlatList
         style={styles.flatList}
-        data={alunos}
+        data={alunosFiltrados}
         keyExtractor={(item, index) => String(item._id ?? index)}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           <Text style={styles.emptyText}>
             {usuarios.length === 0
               ? "Carregando usuários..."
-              : "Nenhum aluno cadastrado."}
+              : filtroNivel === "Todos"
+                ? "Nenhum aluno cadastrado."
+                : `Nenhum aluno no nível ${filtroNivel.toLowerCase()}.`}
           </Text>
         }
         renderItem={({ item }) => (
@@ -437,6 +478,38 @@ const styles = StyleSheet.create({
     color: "#333",
     position: "absolute",
     left: 80,
+  },
+  filtroContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    gap: 6,
+  },
+  filtroOption: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    borderRadius: 6,
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#e5e5e5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filtroOptionActive: {
+    backgroundColor: "#ED5514",
+    borderColor: "#ED5514",
+  },
+  filtroText: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 11,
+    color: "#555",
+    textAlign: "center",
+  },
+  filtroTextActive: {
+    color: "#fff",
+    fontFamily: "Inter_600SemiBold",
   },
   flatList: {
     flex: 1,
