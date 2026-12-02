@@ -81,9 +81,6 @@ export default function AlunoVisita() {
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Feather name="arrow-left" size={20} color="#333" />
-        </TouchableOpacity>
         <Text style={styles.headerTitle}>Pulsação Assessoria Esportiva</Text>
         <Link href="/(auth)/alunos" asChild>
           <TouchableOpacity>
