@@ -420,7 +420,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   background: { flex: 1, width: "100%", height: "100%" },
-  backgroundOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(0,0,0,0.2)" },
+  backgroundOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.2)" },
   safe: { flex: 1 },
 
   header: {
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   bannerImage: { width: "100%", height: "100%", borderRadius: 6 },
-  overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(200,80,0,0.35)" },
+  overlay: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(200,80,0,0.35)" },
   bannerContent: {
     flex: 1,
     flexDirection: "row",
