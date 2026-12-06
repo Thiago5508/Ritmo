@@ -182,7 +182,7 @@ function converterTreino(treino?: RoutineWorkout): Workout {
 
 export default function PlanilhaScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout,loading: loadingAuth } = useAuth();
 
   const isProfessor = user?.isProfessor ?? false;
   const nivelAluno = user?.nivel ?? "iniciante";
@@ -217,13 +217,25 @@ export default function PlanilhaScreen() {
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [loadingRoutine, setLoadingRoutine] = useState(false);
   const [savingRoutine, setSavingRoutine] = useState(false);
+  // Rotina particular do aluno
+  const [personalRoutine, setPersonalRoutine] = useState<Routine | null>(null);
 
-  const currentLevel = LEVELS[levelIndex] ?? LEVELS[0];
+  const currentLevel = isProfessor
+  ? LEVELS[levelIndex] ?? LEVELS[0]
+  : LEVELS.find((level) => level.key === nivelAluno) ?? LEVELS[0];
 
-  // Localiza a rotina correspondente ao nível selecionado.
-  const currentRoutine = routines.find(
+  // Primeiro localiza a rotina geral correspondente ao nível.
+  const generalRoutine = routines.find(
     (routine) => routine.nivel === currentLevel.key
   );
+
+  // Para o aluno, a rotina particular tem prioridade.
+  // Se não existir, utiliza a rotina geral.
+  // Para o professor, sempre utiliza a rotina geral.
+  const currentRoutine =
+    !isProfessor && personalRoutine
+      ? personalRoutine
+      : generalRoutine;
 
   // Os dias ativos vêm diretamente do backend.
   const activeDays = currentRoutine?.diasSemana ?? [];
@@ -237,11 +249,15 @@ export default function PlanilhaScreen() {
     isEditing && draft ? draft : currentWorkout;
 
   // =========================================================
-  // CARREGAR ROTINAS
+  // CARREGAR ROTINAS GERAIS E PARTICULARES
   // =========================================================
+
 
   useEffect(() => {
     let mounted = true;
+    if (loadingAuth || !user?._id) {
+      return;
+    }
 
     const carregarRotinas = async () => {
       try {
@@ -257,64 +273,195 @@ export default function PlanilhaScreen() {
           return;
         }
 
-        const endpoint = isProfessor
-          ? `${API_URL}/routines`
-          : `${API_URL}/routines/minha-rotina`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        };
 
-        console.log("========== BUSCANDO ROTINAS ==========");
-        console.log("Usuário é professor:", isProfessor);
-        console.log("Nível do usuário:", nivelAluno);
-        console.log("URL:", endpoint);
+        // =====================================================
+        // 1. PROFESSOR: BUSCAR TODAS AS ROTINAS GERAIS
+        // =====================================================
 
-        const response = await fetch(endpoint, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        if (isProfessor) {
+          const endpoint = `${API_URL}/routines`;
 
-        const responseText = await response.text();
+          console.log("========== BUSCANDO ROTINAS DO PROFESSOR ==========");
+          console.log("URL:", endpoint);
 
-        console.log("Status:", response.status);
-        console.log("Resposta bruta:", responseText);
+          const response = await fetch(endpoint, {
+            method: "GET",
+            headers,
+          });
 
-        if (response.status === 404 && !isProfessor) {
-          if (mounted) {
-            setRoutines([]);
+          const responseText = await response.text();
+
+          console.log("Status:", response.status);
+          console.log("Resposta:", responseText);
+
+          if (!response.ok) {
+            throw new Error(
+              `Erro ${response.status}: ${
+                responseText || "Falha ao carregar rotinas."
+              }`
+            );
           }
+
+          const data = responseText ? JSON.parse(responseText) : null;
+
+          const rotinasRecebidas: Routine[] = Array.isArray(data)
+            ? data
+            : data?.rotinas
+              ? data.rotinas
+              : data?._id
+                ? [data]
+                : [];
+
+          if (mounted) {
+            setRoutines(rotinasRecebidas);
+            setPersonalRoutine(null);
+          }
+
+          console.log(
+            "Rotinas recebidas:",
+            JSON.stringify(rotinasRecebidas, null, 2)
+          );
+
           return;
         }
 
-        if (!response.ok) {
+        // =====================================================
+        // 2. ALUNO: BUSCAR SUA ROTINA GERAL PELO PRÓPRIO NÍVEL
+        // =====================================================
+
+        const generalEndpoint = `${API_URL}/routines/minha-rotina`;
+
+        console.log("========== BUSCANDO ROTINA GERAL DO ALUNO ==========");
+        console.log("Nível:", nivelAluno);
+        console.log("URL:", generalEndpoint);
+
+        const generalResponse = await fetch(generalEndpoint, {
+          method: "GET",
+          headers,
+        });
+
+        const generalText = await generalResponse.text();
+
+        console.log("Status rotina geral:", generalResponse.status);
+        console.log("Resposta rotina geral:", generalText);
+
+        if (!generalResponse.ok) {
           throw new Error(
-            `Erro ${response.status}: ${
-              responseText || "Falha ao carregar rotinas."
+            `Erro ${generalResponse.status}: ${
+              generalText || "Falha ao carregar rotina geral."
             }`
           );
         }
 
-        const data = responseText ? JSON.parse(responseText) : null;
+        const generalData = generalText
+          ? JSON.parse(generalText)
+          : null;
 
-        let rotinasRecebidas: Routine[] = [];
-
-        if (isProfessor) {
-          rotinasRecebidas = Array.isArray(data)
-            ? data
-            : data?.rotinas ?? [];
-        } else {
-          const rotina = data?.rotina ?? data;
-
-          rotinasRecebidas = rotina ? [rotina] : [];
-        }
-
-        console.log("========== ROTINAS RECEBIDAS ==========");
-        console.log(
-          JSON.stringify(rotinasRecebidas, null, 2)
-        );
+        const rotinaGeral: Routine | null =
+          generalData?.rotina ?? generalData ?? null;
 
         if (mounted) {
-          setRoutines(rotinasRecebidas);
+          setRoutines(
+            rotinaGeral?._id ? [rotinaGeral] : []
+          );
+        }
+
+        // =====================================================
+        // 3. ALUNO: VERIFICAR SE POSSUI ROTINA PARTICULAR
+        // =====================================================
+
+        const usuarioId = String(user?._id ?? "");
+
+        if (!usuarioId) {
+          throw new Error(
+            "Não foi possível identificar o ID do aluno."
+          );
+        }
+
+        const personalEndpoint =
+          `${API_URL}/user-routines/${usuarioId}`;
+
+        console.log("========== BUSCANDO ROTINA PARTICULAR ==========");
+        console.log("URL:", personalEndpoint);
+        console.log("ID do aluno:", usuarioId);
+
+        const personalResponse = await fetch(personalEndpoint, {
+          method: "GET",
+          headers,
+        });
+
+        const personalText = await personalResponse.text();
+
+        console.log(
+          "Status rotina particular:",
+          personalResponse.status
+        );
+
+        console.log(
+          "Resposta rotina particular:",
+          personalText
+        );
+
+        // =====================================================
+        // 4. SEM ROTINA PARTICULAR: UTILIZAR A ROTINA GERAL
+        // =====================================================
+
+        if (personalResponse.status === 404) {
+          console.log(
+            "Rotina particular não encontrada. Utilizando rotina geral."
+          );
+
+          if (mounted) {
+            setPersonalRoutine(null);
+          }
+
+          return;
+        }
+
+        if (!personalResponse.ok) {
+          throw new Error(
+            `Erro ${personalResponse.status}: ${
+              personalText || "Falha ao carregar rotina particular."
+            }`
+          );
+        }
+
+        // =====================================================
+        // 5. COM ROTINA PARTICULAR: ELA TEM PRIORIDADE
+        // =====================================================
+
+        const personalData = personalText
+          ? JSON.parse(personalText)
+          : null;
+
+        const rotinaParticular =
+          personalData?.rotina ?? personalData;
+
+        if (rotinaParticular?._id) {
+          const rotinaComNivel: Routine = {
+            ...rotinaParticular,
+            nivel: nivelAluno,
+          };
+
+          console.log(
+            "========== ROTINA PARTICULAR ENCONTRADA =========="
+          );
+
+          console.log(
+            JSON.stringify(rotinaComNivel, null, 2)
+          );
+
+          if (mounted) {
+            setPersonalRoutine(rotinaComNivel);
+          }
+        } else {
+          if (mounted) {
+            setPersonalRoutine(null);
+          }
         }
       } catch (error) {
         console.error("Erro ao carregar rotinas:", error);
@@ -339,7 +486,9 @@ export default function PlanilhaScreen() {
     return () => {
       mounted = false;
     };
-  }, [isProfessor, nivelAluno]);
+  }, [isProfessor, nivelAluno, user?._id,loadingAuth]);
+
+
 
   // =========================================================
   // CARREGAR EVENTOS
@@ -914,7 +1063,7 @@ export default function PlanilhaScreen() {
             Pulsação Assessoria Esportiva
           </Text>
 
-          {isProfessor ? (
+          {/* {isProfessor ? ( */}
             <Link href="/(auth)/alunos" asChild>
               <TouchableOpacity>
                 <Image
@@ -924,13 +1073,13 @@ export default function PlanilhaScreen() {
                 />
               </TouchableOpacity>
             </Link>
-          ) : (
-            <Image
-              source={require("../../../assets/images/logo.png")}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-          )}
+        {/* //   ) : ( */}
+        {/* //     <Image */}
+        {/* //       source={require("../../../assets/images/logo.png")} */}
+        {/* //       style={styles.logo} */}
+        {/* //       resizeMode="contain" */}
+            {/* // /> */}
+          {/* // )} */}
         </View>
 
         <ScrollView
@@ -1206,45 +1355,27 @@ export default function PlanilhaScreen() {
         </ScrollView>
 
         {/* Tab Bar */}
-        <View style={styles.tabBar}>
-          <Link href="/(auth)/mural" asChild>
-            <TouchableOpacity style={styles.tabItem}>
-              <Image
-                source={require("../../../assets/images/sino_icon.png")}
-                style={styles.tabIcon}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          </Link>
+          <View style={styles.tabBar}>
+            <Link href="/(auth)/home" asChild>
+              <TouchableOpacity style={styles.tabItem}>
+                <Image source={require("../../../assets/images/home_icon.png")} style={styles.tabIcon} resizeMode="contain" />
+              </TouchableOpacity>
+            </Link>
+            <Link href="/(auth)/mural" asChild>
+              <TouchableOpacity style={styles.tabItem}>
+                <View>
+                  <Image source={require("../../../assets/images/sino_icon.png")} style={styles.tabIcon} resizeMode="contain" />
+                  {/* colocar as notificações aqui */}
+                </View>
+              </TouchableOpacity>
+            </Link>
 
-          <TouchableOpacity
-            style={[styles.tabItem, styles.tabItemActive]}
-          >
-            <Image
-              source={require("../../../assets/images/planilha_icon.png")}
-              style={styles.tabIcon}
-              resizeMode="contain"
-            />
-          </TouchableOpacity>
-
-          <Link
-            href={
-              isProfessor
-                ? "/(auth)/perfilpro"
-                : "/(auth)/perfil-aluno"
-            }
-            asChild
-          >
-            <TouchableOpacity style={styles.tabItem}>
-              <Image
-                source={require("../../../assets/images/perfil_icon.png")}
-                style={styles.tabIcon}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          </Link>
-        </View>
-
+            <Link href={isProfessor ? "/(auth)/perfilpro" : "/(auth)/perfil-aluno"} asChild>
+              <TouchableOpacity style={styles.tabItem}>
+                <Image source={require("../../../assets/images/perfil_icon.png")} style={styles.tabIcon} resizeMode="contain" />
+              </TouchableOpacity>
+            </Link>
+          </View>
         {/* Modal ícone treino */}
         <Modal
           visible={iconModalVisible}
