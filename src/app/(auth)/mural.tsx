@@ -1,8 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Link } from "expo-router";
 import React, { useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import { SafeAreaView } from "react-native-safe-area-context";
 import {
   FlatList,
   Image,
@@ -15,6 +13,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useAuth } from "../../context/AuthContext";
 
 interface Message {
   id: number;
@@ -115,21 +115,27 @@ export default function MuralScreen() {
       </KeyboardAvoidingView>
 
       {/* Tab Bar */}
-      <View style={styles.tabBar}>
-        <TouchableOpacity style={[styles.tabItem, styles.tabItemActive]}>
-          <Image source={require("../../../assets/images/sino_icon.png")} style={styles.tabIcon} resizeMode="contain" />
-        </TouchableOpacity>
-        <Link href="/(auth)/planilha" asChild>
-          <TouchableOpacity style={styles.tabItem}>
-            <Image source={require("../../../assets/images/planilha_icon.png")} style={styles.tabIcon} resizeMode="contain" />
-          </TouchableOpacity>
-        </Link>
+        <View style={styles.tabBar}>
+          <Link href="/(auth)/home" asChild>
+            <TouchableOpacity style={styles.tabItem}>
+              <Image source={require("../../../assets/images/home_icon.png")} style={styles.tabIcon} resizeMode="contain" />
+            </TouchableOpacity>
+          </Link>
+          <Link href="/(auth)/mural" asChild>
+            <TouchableOpacity style={styles.tabItem}>
+              <View>
+                <Image source={require("../../../assets/images/sino_icon.png")} style={styles.tabIcon} resizeMode="contain" />
+                {/* colocar as notificações aqui */}
+              </View>
+            </TouchableOpacity>
+          </Link>
+
           <Link href={isProfessor ? "/(auth)/perfilpro" : "/(auth)/perfil-aluno"} asChild>
             <TouchableOpacity style={styles.tabItem}>
               <Image source={require("../../../assets/images/perfil_icon.png")} style={styles.tabIcon} resizeMode="contain" />
             </TouchableOpacity>
           </Link>
-      </View>
+        </View>
 
       {/* Modal confirmação exclusão */}
       <Modal visible={confirmVisible} transparent animationType="fade" onRequestClose={cancelDelete}>
