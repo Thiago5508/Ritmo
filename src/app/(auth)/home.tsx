@@ -1124,7 +1124,7 @@ export default function PlanilhaScreen() {
           </TouchableOpacity>
 
           {/* Cronograma */}
-          <View style={styles.card}>
+          <View style={[styles.card, styles.cardCrono]}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>
                 CRONOGRAMA DE TREINOS
@@ -1638,14 +1638,20 @@ const styles = StyleSheet.create({
     height: 90,
     marginHorizontal: 16,
     marginTop: 12,
-    borderRadius: 6,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
     overflow: "hidden",
   },
 
   bannerImage: {
     width: "100%",
     height: "100%",
-    borderRadius: 6,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
   },
 
   overlay: {
@@ -1663,7 +1669,7 @@ const styles = StyleSheet.create({
 
   bannerNome: {
     fontFamily: "Inter_700Bold",
-    fontSize: 14,
+    fontSize: 18,
     color: "#fff",
     marginBottom: 4,
   },
@@ -1705,7 +1711,11 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-
+  cardCrono: {
+    marginTop: 0,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+  },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
