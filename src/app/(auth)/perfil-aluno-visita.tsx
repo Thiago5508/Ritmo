@@ -513,13 +513,6 @@ export default function AlunoVisita() {
       {/* HEADER */}
 
       <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => router.back()}
-        >
-          <Feather name="arrow-left" size={20} color="#333" />
-        </TouchableOpacity>
-
         <Text style={styles.headerTitle}>
           Pulsação Assessoria Esportiva
         </Text>
