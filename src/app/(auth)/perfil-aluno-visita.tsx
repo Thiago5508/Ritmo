@@ -101,6 +101,10 @@ export default function AlunoVisita() {
               style={styles.coverImage}
               resizeMode="cover"
             />
+            <View style={styles.editAlunoBtn}>
+              <Text style={styles.editAlunoText}>Editar aluno</Text>
+            </View>
+            
             <View style={styles.coverName}>
               <Text style={styles.coverNameText}>{aluno.nome}</Text>
             </View>
@@ -316,6 +320,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 6,
   },
+    editAlunoBtn: {
+    position: "absolute",
+    top: 15,
+    right: 30,
+    borderRadius: 6,
+    backgroundColor: "#fff",
+    paddingHorizontal: 15,
+    paddingVertical: 6,
+  },
+  editAlunoText: { fontFamily: "Inter_400Regular", fontSize: 12, color: "#ED5514" },
   coverNameText: { fontFamily: "Inter_400Regular", fontSize: 16, color: "#fff" },
 
   card: {
