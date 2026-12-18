@@ -29,13 +29,6 @@ const TRAINING_ICONS: { key: string; label: string; icon: TrainingIconName }[] =
   { key: "weight", label: "Musculação", icon: "dumbbell" },
 ];
 
-const NIVEL_LABEL: Record<string, string> = {
-  sem_nivel: "Sem nível",
-  iniciante: "Iniciante",
-  intermediario: "Intermediário",
-  avancado: "Avançado",
-};
-
 export default function AlunoVisita() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -193,8 +186,8 @@ export default function AlunoVisita() {
           ) : (
             /* Aluno visitante: somente leitura */
             <View style={styles.card}>
-              <Text style={styles.nivelText}>
-                Nível: {NIVEL_LABEL[aluno.nivel ?? "sem_nivel"]}
+              <Text style={styles.statusText}>
+                texto de status
               </Text>
             </View>
           )}
@@ -337,8 +330,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  nivelText: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: "#333" },
-
+  statusText: { fontFamily: "Inter_600SemiBold", fontSize: 14, color: "#333" },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
