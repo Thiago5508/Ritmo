@@ -34,9 +34,7 @@ function getCurrentDate() {
 }
 
 const INITIAL_MESSAGES: Message[] = [
-  { id: 1, text: "Passando para lembrar que amanhã temos nosso primeiro encontro", time: "17:45", date: "05/06/2026" },
-  { id: 2, text: "Marcado às 05:00 da manhã no mirante da treze!", time: "17:45", date: "05/06/2026" },
-  { id: 3, text: "O grande dia chegou", time: "17:46", date: "05/06/2026" },
+  { id: 1, text: "Aqui no mural de avisos o professor ou a administração poderá postar comunicados gerais", time: "17:45", date: "05/06/2026" },
 ];
 
 export default function MuralScreen() {
