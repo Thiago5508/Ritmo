@@ -65,6 +65,11 @@ export default function Login() {
               style={styles.logo}
               resizeMode="contain"
             />
+                        <Image
+              source={require("../../assets/images/logo_mini.png")}
+              style={styles.logoMini}
+              resizeMode="contain"
+            />
 
             <TextInput
               style={styles.input}
@@ -156,6 +161,14 @@ const styles = StyleSheet.create({
   logo: {
     height: 200,
     marginBottom: 60,
+  },
+
+  logoMini: {
+    height: 50,
+    marginBottom: 40,
+    position: "absolute",
+    top: 150,
+    right: 90,
   },
 
   input: {

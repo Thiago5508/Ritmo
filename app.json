@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ritmo",
+    "name": "Ritmo",
     "slug": "ritmo",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#E6F4FE",
           "android": {
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76
