@@ -38,7 +38,56 @@ export default function AlunoVisita() {
   const isProfessor = user?.isProfessor ?? false;
   const alunoId = String(id);
   const aluno = usuarios.find((u) => String(u._id) === alunoId);
-  const nivelKey = (aluno?.nivel ?? "sem_nivel") as LevelKey;
+
+  const [alunoEditado, setAlunoEditado] = useState<typeof aluno | null>(null);
+const alunoExibido = alunoEditado ?? aluno;
+
+const [editModalVisible, setEditModalVisible] = useState(false);
+
+const [formAluno, setFormAluno] = useState({
+  nome: "",
+  nivel: "",
+  telefone: "",
+});
+
+const niveis = [
+  { label: "Iniciante", value: "iniciante" },
+  { label: "Intermediário", value: "intermediario" },
+  { label: "Avançado", value: "avancado" },
+];
+
+const abrirModalEdicao = () => {
+  if (!alunoExibido) return;
+
+  setFormAluno({
+    nome: alunoExibido.nome ?? "",
+    nivel: alunoExibido.nivel ?? "sem_nivel",
+    telefone: alunoExibido.telefone ?? "",
+  });
+
+  setEditModalVisible(true);
+};
+
+const cancelarEdicaoAluno = () => {
+  setEditModalVisible(false);
+};
+
+const salvarEdicaoAluno = () => {
+  if (!alunoExibido) return;
+
+  if (!formAluno.nome.trim()) return;
+
+  setAlunoEditado({
+    ...alunoExibido,
+    nome: formAluno.nome.trim(),
+    nivel: formAluno.nivel as typeof alunoExibido.nivel,
+    telefone: formAluno.telefone.trim(),
+  });
+
+  setEditModalVisible(false);
+};
+
+  const nivelKey = (alunoExibido?.nivel ?? "sem_nivel") as LevelKey;
 
   const [selectedDay, setSelectedDay] = useState<Day>("SEG");
   const [isEditing, setIsEditing] = useState(false);
@@ -86,7 +135,7 @@ export default function AlunoVisita() {
         </Link>
       </View>
 
-      {!aluno ? (
+      {!alunoExibido ? (
         <Text style={styles.emptyText}>Aluno não encontrado.</Text>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -94,20 +143,26 @@ export default function AlunoVisita() {
           <View style={styles.coverBox}>
             <Image
               source={
-                aluno.foto
-                  ? { uri: aluno.foto }
+                alunoExibido.foto
+                  ? { uri: alunoExibido.foto }
                   : require("../../../assets/images/background.jpg")
               }
               style={styles.coverImage}
               resizeMode="cover"
             />
-            <View style={styles.editAlunoBtn}>
-              <Text style={styles.editAlunoText}>Editar aluno</Text>
-            </View>
-            
             <View style={styles.coverName}>
-              <Text style={styles.coverNameText}>{aluno.nome}</Text>
+              <Text style={styles.coverNameText}>{alunoExibido.nome}</Text>
             </View>
+            {isProfessor && (
+            <TouchableOpacity
+              style={styles.editProfileBtn}
+              onPress={abrirModalEdicao}
+              activeOpacity={0.8}
+            >
+              <Feather name="edit-2" size={17} color="#fff" />
+              <Text style={styles.editProfileBtnText}>Editar aluno</Text>
+            </TouchableOpacity>
+          )}
           </View>
 
           {isProfessor ? (
@@ -260,6 +315,103 @@ export default function AlunoVisita() {
           </View>
         </TouchableOpacity>
       </Modal>
+      {/* Modal de edição do aluno */}
+      <Modal
+        visible={editModalVisible}
+        animationType="slide"
+        onRequestClose={cancelarEdicaoAluno}
+        presentationStyle="fullScreen"
+      >
+        <SafeAreaView style={styles.editModalSafe}>
+          <View style={styles.editModalHeader}>
+            <Text style={styles.editModalTitle}>Editar aluno</Text>
+
+            <TouchableOpacity onPress={cancelarEdicaoAluno}>
+              <Feather name="x" size={24} color="#333" />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            contentContainerStyle={styles.editModalContent}
+            keyboardShouldPersistTaps="handled"
+          >
+            <Text style={styles.editSectionLabel}>Dados do aluno</Text>
+
+            <TextInput
+              style={styles.editInput}
+              placeholder="Nome do aluno"
+              placeholderTextColor="#999"
+              value={formAluno.nome}
+              onChangeText={(text) =>
+                setFormAluno((prev) => ({ ...prev, nome: text }))
+              }
+            />
+
+            <Text style={styles.editSectionLabel}>Nível do aluno</Text>
+
+            <View style={styles.editLevelsContainer}>
+              {niveis.map((nivel) => {
+                const selecionado = formAluno.nivel === nivel.value;
+
+                return (
+                  <TouchableOpacity
+                    key={nivel.value}
+                    style={[
+                      styles.editLevelBtn,
+                      selecionado && styles.editLevelBtnActive,
+                    ]}
+                    onPress={() =>
+                      setFormAluno((prev) => ({
+                        ...prev,
+                        nivel: nivel.value,
+                      }))
+                    }
+                  >
+                    <Text
+                      style={[
+                        styles.editLevelText,
+                        selecionado && styles.editLevelTextActive,
+                      ]}
+                    >
+                      {nivel.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <Text style={styles.editSectionLabel}>Dados de acesso</Text>
+
+            <TextInput
+              style={styles.editInput}
+              placeholder="Telefone do aluno"
+              placeholderTextColor="#999"
+              value={formAluno.telefone}
+              onChangeText={(text) =>
+                setFormAluno((prev) => ({
+                  ...prev,
+                  telefone: text.replace(/\D/g, ""),
+                }))
+              }
+              keyboardType="numeric"
+            />
+
+            <TouchableOpacity
+              style={styles.editSaveBtn}
+              onPress={salvarEdicaoAluno}
+            >
+              <Text style={styles.editSaveBtnText}>Salvar alterações</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.editCancelBtn}
+              onPress={cancelarEdicaoAluno}
+            >
+              <Text style={styles.editCancelBtnText}>Cancelar</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -317,15 +469,6 @@ const styles = StyleSheet.create({
     left: 40,
     borderRadius: 6,
     backgroundColor: "rgba(0, 0, 0, 0.63)",
-    paddingHorizontal: 15,
-    paddingVertical: 6,
-  },
-    editAlunoBtn: {
-    position: "absolute",
-    top: 15,
-    right: 30,
-    borderRadius: 6,
-    backgroundColor: "#fff",
     paddingHorizontal: 15,
     paddingVertical: 6,
   },
@@ -473,4 +616,123 @@ const styles = StyleSheet.create({
     color: "#333",
     textAlign: "center",
   },
+  editProfileBtn: {
+  position: "absolute",
+  top: 14,
+  right: 30,
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 8,
+  backgroundColor: "#ED5514",
+  paddingHorizontal: 14,
+  paddingVertical: 10,
+  borderRadius: 6,
+},
+
+editProfileBtnText: {
+  fontFamily: "Inter_600SemiBold",
+  fontSize: 12,
+  color: "#fff",
+},
+
+editModalSafe: {
+  flex: 1,
+  backgroundColor: "#f2f2f2",
+},
+
+editModalHeader: {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  backgroundColor: "#fff",
+  paddingHorizontal: 20,
+  paddingVertical: 18,
+},
+
+editModalTitle: {
+  fontFamily: "Inter_700Bold",
+  fontSize: 18,
+  color: "#1a1a1a",
+},
+
+editModalContent: {
+  padding: 20,
+  paddingBottom: 40,
+},
+
+editSectionLabel: {
+  fontFamily: "Inter_600SemiBold",
+  fontSize: 14,
+  color: "#333",
+  marginTop: 20,
+  marginBottom: 12,
+},
+
+editInput: {
+  width: "100%",
+  height: 52,
+  backgroundColor: "#fff",
+  borderWidth: 1,
+  borderColor: "#e5e5e5",
+  borderRadius: 6,
+  paddingHorizontal: 14,
+  fontFamily: "Inter_400Regular",
+  fontSize: 14,
+  color: "#333",
+  marginBottom: 12,
+},
+
+editLevelsContainer: {
+  gap: 10,
+},
+
+editLevelBtn: {
+  padding: 15,
+  borderWidth: 1,
+  borderColor: "#ddd",
+  borderRadius: 6,
+  backgroundColor: "#fff",
+},
+
+editLevelBtnActive: {
+  backgroundColor: "#ED5514",
+  borderColor: "#ED5514",
+},
+
+editLevelText: {
+  fontFamily: "Inter_600SemiBold",
+  fontSize: 14,
+  color: "#555",
+  textAlign: "center",
+},
+
+editLevelTextActive: {
+  color: "#fff",
+},
+
+editSaveBtn: {
+  backgroundColor: "#ED5514",
+  padding: 16,
+  borderRadius: 6,
+  alignItems: "center",
+  marginTop: 30,
+},
+
+editSaveBtnText: {
+  fontFamily: "Inter_700Bold",
+  fontSize: 14,
+  color: "#fff",
+},
+
+editCancelBtn: {
+  padding: 16,
+  alignItems: "center",
+  marginTop: 8,
+},
+
+editCancelBtnText: {
+  fontFamily: "Inter_600SemiBold",
+  fontSize: 14,
+  color: "#777",
+},
 });
