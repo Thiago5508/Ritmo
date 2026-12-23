@@ -40,6 +40,7 @@ export default function AlunoVisita() {
   const aluno = usuarios.find((u) => String(u._id) === alunoId);
 
   const [alunoEditado, setAlunoEditado] = useState<typeof aluno | null>(null);
+  
 const alunoExibido = alunoEditado ?? aluno;
 
 const [editModalVisible, setEditModalVisible] = useState(false);
@@ -88,6 +89,9 @@ const salvarEdicaoAluno = () => {
 };
 
   const nivelKey = (alunoExibido?.nivel ?? "sem_nivel") as LevelKey;
+
+  const textoLivreAluno =
+  (alunoExibido as { textoLivre?: string } | null)?.textoLivre?.trim() ?? "";
 
   const [selectedDay, setSelectedDay] = useState<Day>("SEG");
   const [isEditing, setIsEditing] = useState(false);
@@ -170,17 +174,28 @@ const salvarEdicaoAluno = () => {
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <Text style={styles.cardTitle}>CRONOGRAMA DE TREINO</Text>
+
                 {isEditing ? (
                   <View style={styles.editActionsRow}>
-                    <TouchableOpacity style={styles.iconActionBtn} onPress={cancelEditing}>
+                    <TouchableOpacity
+                      style={styles.iconActionBtn}
+                      onPress={cancelEditing}
+                    >
                       <Feather name="x" size={18} color="#E63946" />
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.iconActionBtn} onPress={saveEditing}>
+
+                    <TouchableOpacity
+                      style={styles.iconActionBtn}
+                      onPress={saveEditing}
+                    >
                       <Feather name="check" size={18} color="#2A9D62" />
                     </TouchableOpacity>
                   </View>
                 ) : (
-                  <TouchableOpacity style={styles.editBtn} onPress={startEditing}>
+                  <TouchableOpacity
+                    style={styles.editBtn}
+                    onPress={startEditing}
+                  >
                     <Feather name="edit-2" size={16} color="#ED5514" />
                   </TouchableOpacity>
                 )}
@@ -191,10 +206,18 @@ const salvarEdicaoAluno = () => {
                   <TouchableOpacity
                     key={day}
                     disabled={isEditing}
-                    style={[styles.dayBtn, selectedDay === day && styles.dayBtnActive]}
+                    style={[
+                      styles.dayBtn,
+                      selectedDay === day && styles.dayBtnActive,
+                    ]}
                     onPress={() => setSelectedDay(day)}
                   >
-                    <Text style={[styles.dayText, selectedDay === day && styles.dayTextActive]}>
+                    <Text
+                      style={[
+                        styles.dayText,
+                        selectedDay === day && styles.dayTextActive,
+                      ]}
+                    >
                       {day}
                     </Text>
                   </TouchableOpacity>
@@ -207,8 +230,13 @@ const salvarEdicaoAluno = () => {
                   onPress={() => isEditing && setIconModalVisible(true)}
                   activeOpacity={isEditing ? 0.7 : 1}
                 >
-                  <MaterialCommunityIcons name={displayed.icon} size={32} color="#ED5514" />
+                  <MaterialCommunityIcons
+                    name={displayed.icon}
+                    size={32}
+                    color="#ED5514"
+                  />
                 </TouchableOpacity>
+
                 <View style={styles.workoutInfo}>
                   {isEditing ? (
                     <TextInput
@@ -217,7 +245,9 @@ const salvarEdicaoAluno = () => {
                       style={styles.workoutInput}
                       value={draft?.desc1 ?? ""}
                       onChangeText={(text) =>
-                        setDraft((prev) => (prev ? { ...prev, desc1: text } : prev))
+                        setDraft((prev) =>
+                          prev ? { ...prev, desc1: text } : prev
+                        )
                       }
                       placeholder="Descrição do treino"
                       placeholderTextColor="#999"
@@ -237,16 +267,25 @@ const salvarEdicaoAluno = () => {
               </Text>
 
               {!isEditing && source === "individual" && (
-                <TouchableOpacity onPress={() => clearIndividualWorkout(alunoId, selectedDay)}>
-                  <Text style={styles.removeText}>Remover treino individual</Text>
+                <TouchableOpacity
+                  onPress={() => clearIndividualWorkout(alunoId, selectedDay)}
+                >
+                  <Text style={styles.removeText}>
+                    Remover treino individual
+                  </Text>
                 </TouchableOpacity>
               )}
             </View>
           ) : (
-            /* Aluno visitante: somente leitura */
+            /* Aluno: visualiza o texto livre de outro aluno */
             <View style={styles.card}>
-              <Text style={styles.statusText}>
-                texto de status
+              <Text style={styles.textoLivreTitle}>
+                Sobre mim
+              </Text>
+
+              <Text style={styles.textoLivre}>
+                {textoLivreAluno ||
+                  "Sem informaçãogi"}
               </Text>
             </View>
           )}
@@ -734,5 +773,20 @@ editCancelBtnText: {
   fontFamily: "Inter_600SemiBold",
   fontSize: 14,
   color: "#777",
+},
+
+textoLivreTitle: {
+  fontFamily: "Inter_700Bold",
+  fontSize: 14,
+  color: "#ed5514",
+  marginBottom: 12,
+  letterSpacing: 0.5,
+},
+
+textoLivre: {
+  fontFamily: "Inter_400Regular",
+  fontSize: 14,
+  lineHeight: 22,
+  color: "#333",
 },
 });
